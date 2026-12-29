@@ -1,7 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
-from app.core.dependencies import CurrentPatient, RepositoryDep
+from app.core.dependencies import AssessmentRepositoryDep, CurrentPatient, RepositoryDep
 from app.repositories.profiles import ProfileRepository
+from app.schemas.assessment import AssessmentHistoryResponse, AssessmentSessionSummary
 from app.schemas.profile import ConsentRequest, Me, PatientResponse, PatientUpdate
 
 router = APIRouter(prefix="/patients", tags=["patients"])
@@ -66,3 +67,30 @@ def record_ai_consent(
 @router.get("/me/ai-consents")
 def read_ai_consent(user: CurrentPatient, repository: RepositoryDep) -> dict:
     return {"granted": repository.has_ai_consent(user.id)}
+
+
+@router.get("/me/assessments", response_model=AssessmentHistoryResponse)
+def list_my_assessments(
+    user: CurrentPatient,
+    store: AssessmentRepositoryDep,
+    limit: int = Query(default=20, ge=1, le=50),
+    offset: int = Query(default=0, ge=0),
+) -> AssessmentHistoryResponse:
+    rows = store.list_sessions(user.id, limit=limit, offset=offset)
+    total = store.count_sessions(user.id)
+    items: list[AssessmentSessionSummary] = []
+    for row in rows:
+        result = store.get_result(row["id"])
+        messages = store.list_messages(row["id"])
+        items.append(
+            AssessmentSessionSummary(
+                id=row["id"],
+                status=row["status"],
+                created_at=row["created_at"],
+                completed_at=row.get("completed_at"),
+                safety_level=result["safety_level"] if result else None,
+                symptoms=result.get("symptoms", []) if result else [],
+                message_count=len(messages),
+            )
+        )
+    return AssessmentHistoryResponse(items=items, total=total, limit=limit, offset=offset)

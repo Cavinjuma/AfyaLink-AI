@@ -84,15 +84,17 @@ test("the dashboard shows the name the API returns", async () => {
     data:
       url === "/auth/me"
         ? me
-        : {
-            ...me,
-            date_of_birth: null,
-            sex: null,
-            county: null,
-            medical_history: [],
-            allergies: [],
-            health_data_consent: false,
-          },
+        : url === "/patients/me/assessments"
+          ? { items: [], total: 0, limit: 3, offset: 0 }
+          : {
+              ...me,
+              date_of_birth: null,
+              sex: null,
+              county: null,
+              medical_history: [],
+              allergies: [],
+              health_data_consent: false,
+            },
   }));
   open("/dashboard", fakeClient({ user: { id: "1" } }));
   expect(await screen.findByText("Hello, Test Person")).toBeTruthy();

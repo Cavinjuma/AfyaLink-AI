@@ -6,9 +6,11 @@ import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import ResetPassword from "./pages/auth/ResetPassword";
 import Landing from "./pages/Landing";
+import Assessment from "./pages/patient/Assessment";
+import AssessmentDetail from "./pages/patient/AssessmentDetail";
+import AssessmentHistory from "./pages/patient/AssessmentHistory";
 import Dashboard from "./pages/patient/Dashboard";
 import Profile from "./pages/patient/Profile";
-import Assessment from "./pages/patient/Assessment";
 
 export default function App() {
   return (
@@ -23,6 +25,8 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/assessment" element={<Assessment />} />
+          <Route path="/assessments" element={<AssessmentHistory />} />
+          <Route path="/assessments/:id" element={<AssessmentDetail />} />
         </Route>
       </Route>
       <Route

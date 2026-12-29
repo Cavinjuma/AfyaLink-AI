@@ -12,7 +12,7 @@ An intelligent patient healthcare access platform, designed first for Kenya.
 | 1 | Foundation: API health check, React app, tests | Done |
 | 2 | Database, authentication, roles, patient profile | Schema on Supabase; token checks, roles and profile API built and tested, not yet run end to end |
 | 3 | Patient interface | Landing, sign-up, sign-in, password reset, dashboard and profile built and locally verified; live Supabase end-to-end check requires project credentials |
-| 4 | AI health assessment and safety engine | Built with configurable OpenAI-compatible provider, rule safety overrides, consent and persistence; requires live provider and Supabase credentials |
+| 4 | AI health assessment and safety engine | Complete for MVP (Anthropic & OpenAI-compatible adapters, versioned prompts, deterministic safety engine `afyalink-safety-v2`, monotonic escalation, persistence, history, summary, retry on 503, rate limiting, audit logging, UI & tests); live provider & Supabase credentials required for end-to-end verification |
 | 5 | Provider directory and recommendations | Not started |
 | 6 | Appointments | Not started |
 | 7 | Testing and hardening | Not started |
@@ -94,7 +94,10 @@ Deployment arrives with phase 8.
 
 ## Known limitations
 
-- No AI assessment, provider directory or booking features yet.
-- No terms of use or privacy policy yet; the health-data consent wording is a draft.
+- No provider directory, recommendation engine, or appointment booking yet (Phases 5–6).
+- Live AI assessment calls and Supabase persistence require project/provider credentials; automated tests use real signatures and mocked HTTP/DB doubles.
+- In-memory rate limiter is single-process only; use a shared store before scaling workers.
+- Clinical safety rules (`afyalink-safety-v2`) are marked `unreviewed`.
+- No terms of use or privacy policy yet; consent wording is a draft.
 - The health check reports that the API process is running, nothing more.
 - No end-to-end (Playwright) tests or CI yet.

@@ -26,25 +26,45 @@ export function Button(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       {...props}
-      className="rounded-lg bg-navy px-4 py-2 font-medium text-white hover:bg-navy/90 disabled:opacity-60"
+      className={`rounded-lg bg-navy px-4 py-2 font-medium text-white hover:bg-navy/90 disabled:opacity-60 ${props.className ?? ""}`}
     />
   );
 }
 
-export function Card({ children }: { children: ReactNode }) {
-  return <section className="rounded-xl bg-white p-6 shadow-sm">{children}</section>;
+export function SecondaryButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      {...props}
+      className={`rounded-lg border border-navy bg-white px-4 py-2 font-medium text-navy hover:bg-slate-50 disabled:opacity-60 ${props.className ?? ""}`}
+    />
+  );
 }
 
-export function Notice({ tone, children }: { tone: "error" | "success"; children: ReactNode }) {
+export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <section className={`rounded-xl bg-white p-6 shadow-sm ${className}`}>{children}</section>;
+}
+
+const noticeStyles = {
+  error: "bg-red-50 text-red-900 border border-red-200",
+  warning: "bg-amber-50 text-amber-900 border border-amber-200",
+  info: "bg-sky-50 text-sky-900 border border-sky-200",
+  success: "bg-teal/10 text-teal-dark border border-teal/20",
+};
+
+export function Notice({
+  tone,
+  children,
+}: {
+  tone: "error" | "success" | "warning" | "info";
+  children: ReactNode;
+}) {
   return (
-    <p
-      role={tone === "error" ? "alert" : "status"}
-      className={`rounded-lg px-3 py-2 text-sm ${
-        tone === "error" ? "bg-red-50 text-red-800" : "bg-teal/10 text-teal-dark"
-      }`}
+    <div
+      role={tone === "error" || tone === "warning" ? "alert" : "status"}
+      className={`rounded-lg px-3 py-2 text-sm ${noticeStyles[tone]}`}
     >
       {children}
-    </p>
+    </div>
   );
 }
 

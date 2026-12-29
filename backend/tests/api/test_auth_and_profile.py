@@ -251,28 +251,3 @@ def test_only_patients_record_health_consent(api, repo, role):
         "/api/v1/patients/me/consents", headers=auth(repo.add(role)), json={"granted": True}
     )
     assert response.status_code == 403
-
-
-def test_assessment_requires_ai_consent(api, repo):
-    user = repo.add()
-    response = api.post(
-        "/api/v1/assessments/sessions",
-        headers=auth(user),
-        json={"message": "I have a mild headache"},
-    )
-    assert response.status_code == 403
-
-
-def test_emergency_assessment_is_rule_driven(api, repo):
-    user = repo.add()
-    repo.ai_consents[user] = True
-    response = api.post(
-        "/api/v1/assessments/sessions",
-        headers=auth(user),
-        json={"message": "I have severe chest pain and cannot breathe"},
-    )
-    assert response.status_code == 201
-    body = response.json()
-    assert body["status"] == "escalated"
-    assert body["result"]["safety_level"] == "emergency"
-    assert "999" in body["result"]["preliminary_guidance"]

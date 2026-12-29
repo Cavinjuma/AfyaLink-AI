@@ -21,6 +21,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_origins=settings.cors_origin_list,
         allow_methods=["GET", "POST", "PATCH"],
         allow_headers=["Authorization", "Content-Type"],
+        expose_headers=["X-Assessment-Session-Id"],
     )
     app.state.settings = settings
     register_exception_handlers(app)
