@@ -14,6 +14,11 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
     supabase_url: str = ""
     supabase_secret_key: SecretStr = SecretStr("")  # backend only; bypasses RLS
+    ai_provider: Literal["openai", "openai-compatible", "disabled"] = "disabled"
+    ai_api_key: SecretStr = SecretStr("")
+    ai_base_url: str = ""
+    ai_model: str = ""
+    ai_timeout_seconds: float = 30
 
     @field_validator("supabase_url")
     @classmethod

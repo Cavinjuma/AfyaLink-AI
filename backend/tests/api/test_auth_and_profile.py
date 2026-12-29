@@ -10,7 +10,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings
-from app.core.dependencies import profile_repository, signing_keys
+from app.core.dependencies import assessment_repository, profile_repository, signing_keys
 from app.main import create_app
 
 URL = "https://project.example.supabase.co"
@@ -20,6 +20,7 @@ KEY = ec.generate_private_key(ec.SECP256R1())
 class Repository:
     def __init__(self):
         self.profiles, self.patients, self.consents = {}, {}, {}
+        self.ai_consents = {}
 
     def add(self, role="patient"):
         user_id = uuid.uuid4()
@@ -43,6 +44,61 @@ class Repository:
     def record_health_consent(self, user_id, granted):
         self.consents[user_id] = granted
 
+    def has_ai_consent(self, user_id):
+        return self.ai_consents.get(user_id, False)
+
+    def record_ai_consent(self, user_id, granted):
+        self.ai_consents[user_id] = granted
+
+
+class AssessmentStore:
+    def __init__(self):
+        self.sessions = {}
+        self.messages = {}
+        self.results = {}
+
+    def create_session(self, patient_id):
+        from uuid import uuid4
+
+        sid = uuid4()
+        self.sessions[sid] = {
+            "id": sid,
+            "patient_id": patient_id,
+            "status": "active",
+            "created_at": "2026-12-29T12:00:00Z",
+            "completed_at": None,
+        }
+        self.messages[sid] = []
+        return self.sessions[sid]
+
+    def add_message(self, session_id, sender, content):
+        row = {
+            "id": uuid.uuid4(),
+            "sender": sender,
+            "content": content,
+            "created_at": "2026-12-29T12:00:00Z",
+        }
+        self.messages.setdefault(session_id, []).append(row)
+        return row
+
+    def get_session(self, patient_id, session_id):
+        session = self.sessions.get(session_id)
+        if not session or session["patient_id"] != patient_id:
+            return None
+        return session
+
+    def list_messages(self, session_id):
+        return self.messages.get(session_id, [])
+
+    def get_result(self, session_id):
+        return self.results.get(session_id)
+
+    def save_result(self, session_id, structured_result, safety_level, model_name):
+        self.results[session_id] = {**structured_result, "safety_level": safety_level}
+        self.sessions[session_id]["status"] = (
+            "escalated" if safety_level in ("urgent", "emergency") else "active"
+        )
+
 
 @pytest.fixture
 def repo():
@@ -50,11 +106,17 @@ def repo():
 
 
 @pytest.fixture
-def api(repo):
+def assessment_store():
+    return AssessmentStore()
+
+
+@pytest.fixture
+def api(repo, assessment_store):
     app = create_app(Settings(_env_file=None, supabase_url=URL))
     keys = SimpleNamespace(get_signing_key_from_jwt=lambda _: SimpleNamespace(key=KEY.public_key()))
     app.dependency_overrides[signing_keys] = lambda: keys
     app.dependency_overrides[profile_repository] = lambda: repo
+    app.dependency_overrides[assessment_repository] = lambda: assessment_store
     return TestClient(app, raise_server_exceptions=False)
 
 
@@ -189,3 +251,28 @@ def test_only_patients_record_health_consent(api, repo, role):
         "/api/v1/patients/me/consents", headers=auth(repo.add(role)), json={"granted": True}
     )
     assert response.status_code == 403
+
+
+def test_assessment_requires_ai_consent(api, repo):
+    user = repo.add()
+    response = api.post(
+        "/api/v1/assessments/sessions",
+        headers=auth(user),
+        json={"message": "I have a mild headache"},
+    )
+    assert response.status_code == 403
+
+
+def test_emergency_assessment_is_rule_driven(api, repo):
+    user = repo.add()
+    repo.ai_consents[user] = True
+    response = api.post(
+        "/api/v1/assessments/sessions",
+        headers=auth(user),
+        json={"message": "I have severe chest pain and cannot breathe"},
+    )
+    assert response.status_code == 201
+    body = response.json()
+    assert body["status"] == "escalated"
+    assert body["result"]["safety_level"] == "emergency"
+    assert "999" in body["result"]["preliminary_guidance"]

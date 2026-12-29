@@ -8,6 +8,7 @@ import ResetPassword from "./pages/auth/ResetPassword";
 import Landing from "./pages/Landing";
 import Dashboard from "./pages/patient/Dashboard";
 import Profile from "./pages/patient/Profile";
+import Assessment from "./pages/patient/Assessment";
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/assessment" element={<Assessment />} />
         </Route>
       </Route>
       <Route

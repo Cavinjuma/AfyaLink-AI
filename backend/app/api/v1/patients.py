@@ -53,3 +53,16 @@ def record_consent(
             },
         )
     return _response(user, repository)
+
+
+@router.post("/me/ai-consents")
+def record_ai_consent(
+    body: ConsentRequest, user: CurrentPatient, repository: RepositoryDep
+) -> dict:
+    repository.record_ai_consent(user.id, body.granted)
+    return {"granted": body.granted}
+
+
+@router.get("/me/ai-consents")
+def read_ai_consent(user: CurrentPatient, repository: RepositoryDep) -> dict:
+    return {"granted": repository.has_ai_consent(user.id)}

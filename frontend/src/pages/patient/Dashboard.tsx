@@ -36,11 +36,15 @@ export default function Dashboard() {
         </Link>
       </Card>
       <Card>
+        <h2 className="font-semibold">Health assessment</h2>
+        <p className="mt-2">Start a consent-based preliminary symptom assessment.</p>
+        <Link to="/assessment" className="mt-3 inline-block text-teal-dark underline">
+          Open health assessment
+        </Link>
+      </Card>
+      <Card>
         <h2 className="font-semibold">Coming later</h2>
-        <p className="mt-2">
-          Health assessments, finding providers, appointments and notifications are not available
-          yet.
-        </p>
+        <p className="mt-2">Finding providers, appointments and notifications are not available yet.</p>
       </Card>
     </>
   );

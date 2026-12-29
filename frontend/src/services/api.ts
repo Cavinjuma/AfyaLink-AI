@@ -68,3 +68,44 @@ export const updateProfile = async (changes: PatientUpdate) =>
   profileSchema.parse((await api.patch("/patients/me", changes)).data);
 export const setHealthConsent = async (granted: boolean) =>
   profileSchema.parse((await api.post("/patients/me/consents", { granted })).data);
+
+const assessmentMessageSchema = z.object({
+  id: z.string(),
+  sender: z.enum(["patient", "assistant", "system"]),
+  content: z.string(),
+  created_at: z.string(),
+});
+
+const assessmentResultSchema = z.object({
+  symptoms: z.array(z.string()),
+  duration: z.string().nullable(),
+  severity: z.number(),
+  red_flags: z.array(z.string()),
+  follow_up_questions: z.array(z.string()),
+  preliminary_guidance: z.string(),
+  safety_level: z.enum(["routine", "needs_review", "urgent", "emergency"]),
+});
+
+export const assessmentSessionSchema = z.object({
+  id: z.string(),
+  status: z.enum(["active", "completed", "escalated"]),
+  created_at: z.string(),
+  completed_at: z.string().nullable(),
+  messages: z.array(assessmentMessageSchema),
+  result: assessmentResultSchema.nullable(),
+});
+
+export type AssessmentSession = z.infer<typeof assessmentSessionSchema>;
+
+export const setAiConsent = async (granted: boolean) =>
+  z.object({ granted: z.boolean() }).parse(
+    (await api.post("/patients/me/ai-consents", { granted })).data,
+  );
+
+export const startAssessment = async (message: string) =>
+  assessmentSessionSchema.parse((await api.post("/assessments/sessions", { message })).data);
+
+export const continueAssessment = async (sessionId: string, message: string) =>
+  assessmentSessionSchema.parse(
+    (await api.post(`/assessments/sessions/${sessionId}/messages`, { message })).data,
+  );

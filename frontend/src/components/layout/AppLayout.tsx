@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { LayoutDashboard, LogOut, UserRound } from "lucide-react";
+import { LayoutDashboard, LogOut, Stethoscope, UserRound } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { errorMessage, fetchMe } from "../../services/api";
@@ -22,6 +22,9 @@ export function AppLayout() {
         </NavLink>
         <NavLink to="/profile" className={linkClass}>
           <UserRound size={18} aria-hidden /> Profile
+        </NavLink>
+        <NavLink to="/assessment" className={linkClass}>
+          <Stethoscope size={18} aria-hidden /> Health assessment
         </NavLink>
         <button type="button" onClick={signOut} className="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-slate-100">
           <LogOut size={18} aria-hidden /> Sign out

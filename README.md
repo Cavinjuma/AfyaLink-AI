@@ -12,7 +12,7 @@ An intelligent patient healthcare access platform, designed first for Kenya.
 | 1 | Foundation: API health check, React app, tests | Done |
 | 2 | Database, authentication, roles, patient profile | Schema on Supabase; token checks, roles and profile API built and tested, not yet run end to end |
 | 3 | Patient interface | Landing, sign-up, sign-in, password reset, dashboard and profile built and locally verified; live Supabase end-to-end check requires project credentials |
-| 4 | AI health assessment and safety engine | Not started |
+| 4 | AI health assessment and safety engine | Built with configurable OpenAI-compatible provider, rule safety overrides, consent and persistence; requires live provider and Supabase credentials |
 | 5 | Provider directory and recommendations | Not started |
 | 6 | Appointments | Not started |
 | 7 | Testing and hardening | Not started |

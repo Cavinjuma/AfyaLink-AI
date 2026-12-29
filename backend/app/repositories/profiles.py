@@ -7,6 +7,7 @@ from supabase import Client
 PATIENT_FIELDS = "date_of_birth,sex,county,medical_history,allergies"
 # Draft wording shown on the profile screen. Change the version whenever the wording changes.
 CONSENT_VERSION = "health-data-draft-1"
+AI_CONSENT_VERSION = "ai-processing-draft-1"
 
 
 class ProfileRepository:
@@ -57,6 +58,29 @@ class ProfileRepository:
                 "user_id": str(user_id),
                 "consent_type": "health_data",
                 "policy_version": CONSENT_VERSION,
+                "granted": granted,
+            }
+        ).execute()
+
+    def has_ai_consent(self, user_id: UUID) -> bool:
+        rows = (
+            self._db.table("consent_records")
+            .select("granted,policy_version")
+            .eq("user_id", str(user_id))
+            .eq("consent_type", "ai_processing")
+            .order("recorded_at", desc=True)
+            .limit(1)
+            .execute()
+            .data
+        )
+        return bool(rows) and rows[0]["granted"] and rows[0]["policy_version"] == AI_CONSENT_VERSION
+
+    def record_ai_consent(self, user_id: UUID, granted: bool) -> None:
+        self._db.table("consent_records").insert(
+            {
+                "user_id": str(user_id),
+                "consent_type": "ai_processing",
+                "policy_version": AI_CONSENT_VERSION,
                 "granted": granted,
             }
         ).execute()

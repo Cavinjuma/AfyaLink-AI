@@ -9,6 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.core.config import Settings
 from app.core.security import InvalidToken, KeysUnavailable, jwks_client, verify_token
 from app.integrations.supabase import supabase_client
+from app.repositories.assessments import AssessmentRepository
 from app.repositories.profiles import ProfileRepository
 from app.schemas.profile import Me
 
@@ -74,3 +75,16 @@ def require_patient(user: CurrentUser) -> Me:
 
 
 CurrentPatient = Annotated[Me, Depends(require_patient)]
+
+
+def assessment_repository(settings: SettingsDep) -> AssessmentRepository:
+    key = settings.supabase_secret_key.get_secret_value()
+    if not settings.supabase_url or not key:
+        raise HTTPException(503, "Database is not configured")
+    return AssessmentRepository(supabase_client(settings.supabase_url, key))
+
+
+AssessmentRepositoryDep = Annotated[
+    AssessmentRepository,
+    Depends(assessment_repository),
+]
