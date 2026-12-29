@@ -1,0 +1,100 @@
+# AfyaLink AI
+
+An intelligent patient healthcare access platform, designed first for Kenya.
+
+> **Not a medical service.** This is an MVP in development. It is not certified or authorised
+> for clinical use, gives no diagnosis or treatment, and claims no regulatory compliance.
+
+## Status
+
+| Phase | Scope | State |
+|---|---|---|
+| 1 | Foundation: API health check, React app, tests | Done |
+| 2 | Database, authentication, roles, patient profile | Schema on Supabase; token checks, roles and profile API built and tested, not yet run end to end |
+| 3 | Patient interface | Landing, sign-up, sign-in, password reset, dashboard and profile built and locally verified; live Supabase end-to-end check requires project credentials |
+| 4 | AI health assessment and safety engine | Not started |
+| 5 | Provider directory and recommendations | Not started |
+| 6 | Appointments | Not started |
+| 7 | Testing and hardening | Not started |
+| 8 | Deployment | Not started |
+
+Patients can register, sign in, reset a password and keep a profile ([docs/API.md](docs/API.md)).
+Security and AI provider constraints: [docs/SECURITY.md](docs/SECURITY.md).
+
+## Stack
+
+React, TypeScript, Vite, Tailwind CSS, TanStack Query, Axios, Zod; Python, FastAPI, Pydantic.
+Planned: Supabase (PostgreSQL, Auth) and a configurable LLM provider.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Prerequisites
+
+- Python 3.12+
+- Node.js 22.12+
+
+## Backend
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn app.main:app --reload
+```
+
+API: http://localhost:8000/api/v1/health. Interactive docs: http://localhost:8000/docs
+(disabled when `APP_ENV=production`).
+
+## Frontend
+
+```bash
+cd frontend
+npm ci
+cp .env.example .env
+npm run dev
+```
+
+Open http://localhost:5173.
+
+## Supabase Auth settings
+
+In the dashboard, under Authentication > URL Configuration, set the Site URL to
+`http://localhost:5173` and add `http://localhost:5173/dashboard` and
+`http://localhost:5173/reset-password` to the redirect URLs.
+
+Supabase's built-in email service only delivers to members of your Supabase organisation and is
+tightly rate limited. To register other addresses, set up custom SMTP.
+
+## Configuration
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `APP_ENV` | backend | `development`, `test` or `production` |
+| `CORS_ORIGINS` | backend | Allowed frontend origins, comma separated |
+| `SUPABASE_URL` | backend | Supabase project URL |
+| `SUPABASE_SECRET_KEY` | backend | Secret key, backend only |
+| `VITE_SUPABASE_URL` | frontend | Supabase project URL (public) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | frontend | Publishable key (public) |
+| `VITE_API_BASE_URL` | frontend | Base URL of the API (public) |
+
+Never commit `.env` files. This repository is public.
+
+## Tests
+
+```bash
+cd backend && pytest && ruff check . && ruff format --check .
+cd frontend && npm test && npm run build
+```
+
+## Database and deployment
+
+Migrations, how to apply them and how to run database tests: [docs/DATABASE.md](docs/DATABASE.md).
+Deployment arrives with phase 8.
+
+## Known limitations
+
+- No AI assessment, provider directory or booking features yet.
+- No terms of use or privacy policy yet; the health-data consent wording is a draft.
+- The health check reports that the API process is running, nothing more.
+- No end-to-end (Playwright) tests or CI yet.

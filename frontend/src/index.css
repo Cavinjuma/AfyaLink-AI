@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #123b5d;
+  --color-teal: #159a83;
+  --color-teal-dark: #0f7565; /* teal text on light backgrounds needs more contrast */
+  --color-surface: #f5f8fa;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-navy);
+}
