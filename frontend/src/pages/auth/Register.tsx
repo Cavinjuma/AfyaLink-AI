@@ -46,11 +46,11 @@ export default function Register() {
           <Field label="Email" type="email" autoComplete="email" error={errors.email?.message} {...form.register("email")} />
           <Field label="Password" type="password" autoComplete="new-password" error={errors.password?.message} {...form.register("password")} />
           {failure && <Notice tone="error">{failure}</Notice>}
-          <Button type="submit" disabled={isSubmitting}>
+          <Button type="submit" className="w-full" disabled={isSubmitting}>
             {isSubmitting ? "Creating…" : "Create account"}
           </Button>
-          <p className="text-sm">
-            <Link className="underline" to="/login">I already have an account</Link>
+          <p className="text-center text-sm text-slate-600">
+            <Link className="font-medium text-teal-dark hover:underline" to="/login">I already have an account</Link>
           </p>
         </form>
       )}

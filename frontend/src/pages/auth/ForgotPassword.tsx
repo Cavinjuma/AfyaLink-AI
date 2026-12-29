@@ -33,11 +33,11 @@ export default function ForgotPassword() {
         <form onSubmit={submit} noValidate className="space-y-4">
           <Field label="Email" type="email" autoComplete="email" error={errors.email?.message} {...form.register("email")} />
           {failure && <Notice tone="error">{failure}</Notice>}
-          <Button type="submit" disabled={isSubmitting}>Send reset link</Button>
+          <Button type="submit" className="w-full" disabled={isSubmitting}>Send reset link</Button>
         </form>
       )}
-      <p className="mt-4 text-sm">
-        <Link className="underline" to="/login">Back to sign in</Link>
+      <p className="mt-4 text-center text-sm">
+        <Link className="font-medium text-teal-dark hover:underline" to="/login">Back to sign in</Link>
       </p>
     </AuthShell>
   );

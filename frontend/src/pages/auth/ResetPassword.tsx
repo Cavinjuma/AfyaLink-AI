@@ -45,7 +45,7 @@ export default function ResetPassword() {
           <Field label="New password" type="password" autoComplete="new-password" error={errors.password?.message} {...form.register("password")} />
           <Field label="Confirm password" type="password" autoComplete="new-password" error={errors.confirm?.message} {...form.register("confirm")} />
           {failure && <Notice tone="error">{failure}</Notice>}
-          <Button type="submit" disabled={isSubmitting}>Change password</Button>
+          <Button type="submit" className="w-full" disabled={isSubmitting}>Change password</Button>
         </form>
       )}
     </AuthShell>

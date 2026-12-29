@@ -33,12 +33,13 @@ export default function Login() {
         <Field label="Email" type="email" autoComplete="email" error={errors.email?.message} {...form.register("email")} />
         <Field label="Password" type="password" autoComplete="current-password" error={errors.password?.message} {...form.register("password")} />
         {failure && <Notice tone="error">{failure}</Notice>}
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" className="w-full" disabled={isSubmitting}>
           {isSubmitting ? "Signing in…" : "Sign in"}
         </Button>
-        <p className="text-sm">
-          <Link className="underline" to="/forgot-password">Forgot password?</Link> ·{" "}
-          <Link className="underline" to="/register">Create account</Link>
+        <p className="flex flex-wrap justify-center gap-x-2 gap-y-1 text-center text-sm text-slate-600">
+          <Link className="font-medium text-teal-dark hover:underline" to="/forgot-password">Forgot password?</Link>
+          <span aria-hidden="true">·</span>
+          <Link className="font-medium text-teal-dark hover:underline" to="/register">Create account</Link>
         </p>
       </form>
     </AuthShell>
