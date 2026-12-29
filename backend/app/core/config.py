@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     ai_timeout_seconds: float = 30
     ai_max_retries: int = 1
     ai_rate_limit_per_minute: int = 20
+    rec_weight_specialization: float = 0.35
+    rec_weight_availability: float = 0.25
+    rec_weight_affordability: float = 0.20
+    rec_weight_location: float = 0.20
 
     @field_validator("supabase_url")
     @classmethod

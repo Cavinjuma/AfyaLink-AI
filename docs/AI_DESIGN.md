@@ -75,7 +75,27 @@ Every rule returns `rule_id`, `level`, and `label`, alongside `clinical_review_s
 
 Logs under `afyalink.ai` record only provider name, model name, HTTP status code, exception class name, retry attempt, and elapsed milliseconds. Patient messages, symptoms, API keys, and raw LLM responses are never logged.
 
+## Provider Recommendation Engine (`backend/app/ai/recommendation_engine.py`)
+
+Ranks **only** verified, active healthcare providers (`verification_status == "verified"` and `is_active == True`). Fictional `is_demo` profiles are excluded by default (`include_demo: false`) and always remain non-bookable.
+
+Configurable default weights (`Settings` / `.env`):
+
+| Factor | Env Variable | Default Weight |
+|---|---|---|
+| Specialization relevance | `REC_WEIGHT_SPECIALIZATION` | `0.35` (35%) |
+| Upcoming availability | `REC_WEIGHT_AVAILABILITY` | `0.25` (25%) |
+| Consultation affordability | `REC_WEIGHT_AFFORDABILITY` | `0.20` (20%) |
+| Location suitability | `REC_WEIGHT_LOCATION` | `0.20` (20%) |
+
+Key guarantees:
+- **No fabricated ratings or credentials.**
+- **Explicit missing-field handling:** If `consultation_fee`, `location`, or `specializations` is missing (on the request or provider), that factor is marked `status: "missing"`, listed in `missing_fields`, and excluded from the weighted denominator before renormalization.
+- **Zero open slots is known zero (`0.0`), not missing.**
+- **Remote consultation credit:** When location differs, providers offering `video` or `audio` receive a partial location score (`0.4`).
+- **Sorting:** Supports `score` (default), `fee_asc`, and `fee_desc`.
+
 ## Future Modules (Not Yet Implemented)
 
-- **Provider Recommendation Engine (Phase 5)** — Configurable weighted ranking (specialization 35%, availability 25%, affordability 20%, location 20%) over verified active providers only.
+- **Appointment Booking Transactions (Phase 6)** — Atomic slot locking, double-booking prevention, cancellation, and rebooking.
 - **Medical Knowledge RAG** — Future pipeline for approved clinical guidelines (e.g. WHO and Kenya national guidelines) using document chunking, embeddings, `pgvector` similarity retrieval, and source-attributed responses.

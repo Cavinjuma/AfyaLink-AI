@@ -11,6 +11,7 @@ from app.core.security import InvalidToken, KeysUnavailable, jwks_client, verify
 from app.integrations.supabase import supabase_client
 from app.repositories.assessments import AssessmentRepository
 from app.repositories.profiles import ProfileRepository
+from app.repositories.providers import ProviderRepository
 from app.schemas.profile import Me
 
 bearer = HTTPBearer(auto_error=False)
@@ -77,6 +78,24 @@ def require_patient(user: CurrentUser) -> Me:
 CurrentPatient = Annotated[Me, Depends(require_patient)]
 
 
+def require_provider(user: CurrentUser) -> Me:
+    if user.role != "provider":
+        raise HTTPException(403, "Provider account required")
+    return user
+
+
+CurrentProviderUser = Annotated[Me, Depends(require_provider)]
+
+
+def require_admin(user: CurrentUser) -> Me:
+    if user.role != "admin":
+        raise HTTPException(403, "Administrator account required")
+    return user
+
+
+CurrentAdmin = Annotated[Me, Depends(require_admin)]
+
+
 def assessment_repository(settings: SettingsDep) -> AssessmentRepository:
     key = settings.supabase_secret_key.get_secret_value()
     if not settings.supabase_url or not key:
@@ -87,4 +106,17 @@ def assessment_repository(settings: SettingsDep) -> AssessmentRepository:
 AssessmentRepositoryDep = Annotated[
     AssessmentRepository,
     Depends(assessment_repository),
+]
+
+
+def provider_repository(settings: SettingsDep) -> ProviderRepository:
+    key = settings.supabase_secret_key.get_secret_value()
+    if not settings.supabase_url or not key:
+        raise HTTPException(503, "Database is not configured")
+    return ProviderRepository(supabase_client(settings.supabase_url, key))
+
+
+ProviderRepositoryDep = Annotated[
+    ProviderRepository,
+    Depends(provider_repository),
 ]

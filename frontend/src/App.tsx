@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from "react-router-dom";
 import { AppLayout } from "./components/layout/AppLayout";
 import { ProtectedRoute } from "./components/layout/ProtectedRoute";
+import AdminDashboard from "./pages/admin/AdminDashboard";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
@@ -11,6 +12,9 @@ import AssessmentDetail from "./pages/patient/AssessmentDetail";
 import AssessmentHistory from "./pages/patient/AssessmentHistory";
 import Dashboard from "./pages/patient/Dashboard";
 import Profile from "./pages/patient/Profile";
+import ProviderDashboard from "./pages/providers/ProviderDashboard";
+import ProviderDirectory from "./pages/providers/ProviderDirectory";
+import ProviderProfile from "./pages/providers/ProviderProfile";
 
 export default function App() {
   return (
@@ -27,6 +31,10 @@ export default function App() {
           <Route path="/assessment" element={<Assessment />} />
           <Route path="/assessments" element={<AssessmentHistory />} />
           <Route path="/assessments/:id" element={<AssessmentDetail />} />
+          <Route path="/providers" element={<ProviderDirectory />} />
+          <Route path="/providers/:id" element={<ProviderProfile />} />
+          <Route path="/provider" element={<ProviderDashboard />} />
+          <Route path="/admin" element={<AdminDashboard />} />
         </Route>
       </Route>
       <Route

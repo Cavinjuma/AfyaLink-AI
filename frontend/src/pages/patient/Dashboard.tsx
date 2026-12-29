@@ -76,9 +76,19 @@ export default function Dashboard() {
         </Link>
       </Card>
       <Card>
+        <h2 className="font-semibold text-navy">Find healthcare providers</h2>
+        <p className="mt-2 text-sm text-slate-700">
+          Browse verified providers, compare consultation fees, check open slots, and view
+          transparent recommendation rankings.
+        </p>
+        <Link to="/providers" className="mt-3 inline-block text-sm font-medium text-teal-dark underline">
+          Browse providers
+        </Link>
+      </Card>
+      <Card>
         <h2 className="font-semibold text-navy">Coming later</h2>
         <p className="mt-2 text-sm text-slate-700">
-          Finding providers, appointments and notifications are not available yet.
+          Appointment booking and notifications are not available yet.
         </p>
       </Card>
     </>

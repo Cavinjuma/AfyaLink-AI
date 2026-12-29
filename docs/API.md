@@ -21,6 +21,17 @@ Protected routes need `Authorization: Bearer <Supabase access token>`.
 | `GET /assessments/{id}` | Patient (owner) | Full session transcript, status, and structured result |
 | `POST /assessments/{id}/complete` | Patient (owner) | Marks the session completed (sets `completed_at`; keeps `escalated` status if escalated) |
 | `GET /assessments/{id}/summary` | Patient (owner) | Structured summary, safety evaluation, message count, and non-diagnostic disclaimer |
+| `GET /providers/specializations` | Signed in | List of medical specializations |
+| `GET /providers` | Signed in | Paginated verified active providers (`search`, `specialization`, `location`, `min_fee`, `max_fee`, `method`, `available_only`, `include_demo`, `sort`, `limit`, `offset`) |
+| `GET /providers/{id}` | Signed in | Provider details (unverified/inactive visible only to owner or admin) |
+| `GET /providers/{id}/availability` | Signed in | Future unbooked appointment slots |
+| `POST /recommendations/providers` | Patient | Weighted provider ranking with transparent factor breakdown & disclaimer |
+| `GET /providers/me` | Provider | Own provider profile |
+| `POST /providers/me` | Provider | Submit profile (always starts `pending`, inactive, non-demo) |
+| `PATCH /providers/me` | Provider | Update editable profile fields (cannot self-verify) |
+| `POST /providers/me/availability` | Provider | Add future availability slot |
+| `GET /admin/providers` | Admin | List providers (optional `verification_status` filter) |
+| `PATCH /admin/providers/{id}/verification` | Admin | Verify, reject, or suspend provider (audited) |
 
 `PATCH /patients/me` accepts `full_name`, `phone`, `date_of_birth`, `sex` (`female`, `male`, `intersex`,
 `undisclosed`), `county`, `medical_history` and `allergies` (lists of up to 50 strings, each up to
@@ -44,4 +55,4 @@ the backend preserves the patient's message and returns `503` with header
 | 429 | Per-user rate limit exceeded on AI endpoints (`Retry-After` header included) |
 | 503 | Supabase not configured, signing keys unreachable, or AI provider unavailable |
 
-Provider, recommendation and appointment endpoints are not implemented yet.
+Appointment endpoints are not implemented yet.
