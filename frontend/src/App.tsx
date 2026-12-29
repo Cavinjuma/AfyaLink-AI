@@ -7,6 +7,7 @@ import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import ResetPassword from "./pages/auth/ResetPassword";
 import Landing from "./pages/Landing";
+import Appointments from "./pages/patient/Appointments";
 import Assessment from "./pages/patient/Assessment";
 import AssessmentDetail from "./pages/patient/AssessmentDetail";
 import AssessmentHistory from "./pages/patient/AssessmentHistory";
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/assessments/:id" element={<AssessmentDetail />} />
           <Route path="/providers" element={<ProviderDirectory />} />
           <Route path="/providers/:id" element={<ProviderProfile />} />
+          <Route path="/appointments" element={<Appointments />} />
           <Route path="/provider" element={<ProviderDashboard />} />
           <Route path="/admin" element={<AdminDashboard />} />
         </Route>

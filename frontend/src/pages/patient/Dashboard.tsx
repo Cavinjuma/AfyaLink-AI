@@ -1,13 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Button, Card, Loading, Notice } from "../../components/common/ui";
-import { errorMessage, fetchAssessments, fetchProfile } from "../../services/api";
+import { errorMessage, fetchAppointments, fetchAssessments, fetchProfile } from "../../services/api";
 
 export default function Dashboard() {
   const profile = useQuery({ queryKey: ["profile"], queryFn: fetchProfile });
   const recent = useQuery({
     queryKey: ["assessments", 3, 0],
     queryFn: () => fetchAssessments(3, 0),
+  });
+  const upcoming = useQuery({
+    queryKey: ["appointments", "confirmed", 3, 0],
+    queryFn: () => fetchAppointments({ status: "confirmed", limit: 3, offset: 0 }),
   });
 
   if (profile.isPending) return <Loading />;
@@ -86,10 +90,38 @@ export default function Dashboard() {
         </Link>
       </Card>
       <Card>
-        <h2 className="font-semibold text-navy">Coming later</h2>
-        <p className="mt-2 text-sm text-slate-700">
-          Appointment booking and notifications are not available yet.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold text-navy">Upcoming appointments</h2>
+          <Link to="/appointments" className="text-sm font-medium text-teal-dark underline">
+            Manage all
+          </Link>
+        </div>
+        {upcoming.isSuccess && upcoming.data.items.length > 0 ? (
+          <ul className="mt-3 space-y-2 text-sm">
+            {upcoming.data.items.map((appt) => (
+              <li key={appt.id} className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-slate-800">
+                  {appt.provider_name ?? "Healthcare provider"}
+                  {appt.slot_starts_at && (
+                    <span className="text-xs text-slate-500">
+                      {" "}
+                      · {new Date(appt.slot_starts_at).toLocaleString()}
+                    </span>
+                  )}
+                </span>
+                <span className="text-xs font-medium text-teal-dark">
+                  {appt.fee_currency} {appt.fee_amount.toLocaleString()}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : upcoming.isError ? (
+          <div className="mt-2">
+            <Notice tone="error">{errorMessage(upcoming.error)}</Notice>
+          </div>
+        ) : (
+          <p className="mt-2 text-sm text-slate-700">No upcoming appointments booked yet.</p>
+        )}
       </Card>
     </>
   );

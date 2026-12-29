@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import {
+  CalendarDays,
   LayoutDashboard,
   LogOut,
   ShieldCheck,
@@ -15,7 +16,7 @@ import { Button, Loading, Notice } from "../common/ui";
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${isActive ? "bg-navy text-white" : "text-slate-700 hover:bg-slate-100"}`;
 
-const PATIENT_ONLY_PREFIXES = ["/dashboard", "/profile", "/assessment", "/assessments"];
+const PATIENT_ONLY_PREFIXES = ["/dashboard", "/profile", "/assessment", "/assessments", "/appointments"];
 
 export function AppLayout() {
   const { client } = useAuth();
@@ -49,6 +50,9 @@ export function AppLayout() {
             </NavLink>
             <NavLink to="/providers" className={linkClass}>
               <UsersRound size={18} aria-hidden /> Find providers
+            </NavLink>
+            <NavLink to="/appointments" className={linkClass}>
+              <CalendarDays size={18} aria-hidden /> Appointments
             </NavLink>
             <NavLink to="/profile" className={linkClass}>
               <UserRound size={18} aria-hidden /> Profile

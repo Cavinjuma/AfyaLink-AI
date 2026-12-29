@@ -32,6 +32,11 @@ Protected routes need `Authorization: Bearer <Supabase access token>`.
 | `POST /providers/me/availability` | Provider | Add future availability slot |
 | `GET /admin/providers` | Admin | List providers (optional `verification_status` filter) |
 | `PATCH /admin/providers/{id}/verification` | Admin | Verify, reject, or suspend provider (audited) |
+| `POST /appointments` | Patient | Book a future open slot atomically (`201`, fee snapshot, no fake payment) |
+| `GET /appointments` | Signed in | List own appointments (patient/provider) or all (admin), paginated |
+| `GET /appointments/{id}` | Participant / Admin | Appointment details |
+| `PATCH /appointments/{id}/cancel` | Patient (owner) | Cancel confirmed future appointment and release slot |
+| `PATCH /appointments/{id}/status` | Provider (owner) | Mark confirmed appointment `completed` or `no_show` |
 
 `PATCH /patients/me` accepts `full_name`, `phone`, `date_of_birth`, `sex` (`female`, `male`, `intersex`,
 `undisclosed`), `county`, `medical_history` and `allergies` (lists of up to 50 strings, each up to
@@ -55,4 +60,4 @@ the backend preserves the patient's message and returns `503` with header
 | 429 | Per-user rate limit exceeded on AI endpoints (`Retry-After` header included) |
 | 503 | Supabase not configured, signing keys unreachable, or AI provider unavailable |
 
-Appointment endpoints are not implemented yet.
+All MVP endpoint groups are implemented. Payment processing is intentionally excluded until a live payment provider is integrated.

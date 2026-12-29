@@ -98,7 +98,7 @@ export function ProviderCard({
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
         <span className="text-xs text-slate-500">
-          {provider.is_bookable ? "Eligible for booking (Phase 6)" : "Not currently bookable"}
+          {provider.is_bookable ? "Eligible for booking" : "Not currently bookable"}
         </span>
         <Link
           to={`/providers/${provider.id}`}

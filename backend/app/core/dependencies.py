@@ -9,6 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.core.config import Settings
 from app.core.security import InvalidToken, KeysUnavailable, jwks_client, verify_token
 from app.integrations.supabase import supabase_client
+from app.repositories.appointments import AppointmentRepository
 from app.repositories.assessments import AssessmentRepository
 from app.repositories.profiles import ProfileRepository
 from app.repositories.providers import ProviderRepository
@@ -119,4 +120,17 @@ def provider_repository(settings: SettingsDep) -> ProviderRepository:
 ProviderRepositoryDep = Annotated[
     ProviderRepository,
     Depends(provider_repository),
+]
+
+
+def appointment_repository(settings: SettingsDep) -> AppointmentRepository:
+    key = settings.supabase_secret_key.get_secret_value()
+    if not settings.supabase_url or not key:
+        raise HTTPException(503, "Database is not configured")
+    return AppointmentRepository(supabase_client(settings.supabase_url, key))
+
+
+AppointmentRepositoryDep = Annotated[
+    AppointmentRepository,
+    Depends(appointment_repository),
 ]

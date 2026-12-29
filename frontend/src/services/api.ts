@@ -360,3 +360,53 @@ export const adminVerifyProvider = async (
       })
     ).data,
   );
+
+const appointmentStatusSchema = z.enum(["confirmed", "cancelled", "completed", "no_show"]);
+
+const appointmentSchema = z.object({
+  id: z.string(),
+  patient_id: z.string(),
+  provider_id: z.string(),
+  slot_id: z.string(),
+  status: appointmentStatusSchema,
+  fee_amount: z.union([z.number(), z.string()]).transform((v) => Number(v)),
+  fee_currency: z.string(),
+  created_at: z.string(),
+  cancelled_at: z.string().nullable(),
+  provider_name: z.string().nullable().default(null),
+  provider_title: z.string().nullable().default(null),
+  slot_starts_at: z.string().nullable().default(null),
+  slot_ends_at: z.string().nullable().default(null),
+});
+
+const appointmentListSchema = z.object({
+  items: z.array(appointmentSchema),
+  total: z.number(),
+  limit: z.number(),
+  offset: z.number(),
+});
+
+export type AppointmentStatus = z.infer<typeof appointmentStatusSchema>;
+export type Appointment = z.infer<typeof appointmentSchema>;
+export type AppointmentList = z.infer<typeof appointmentListSchema>;
+
+export const fetchAppointments = async (
+  params: { status?: AppointmentStatus; limit?: number; offset?: number } = {},
+) => appointmentListSchema.parse((await api.get("/appointments", { params })).data);
+
+export const fetchAppointment = async (appointmentId: string) =>
+  appointmentSchema.parse((await api.get(`/appointments/${appointmentId}`)).data);
+
+export const bookAppointment = async (slot_id: string) =>
+  appointmentSchema.parse((await api.post("/appointments", { slot_id })).data);
+
+export const cancelAppointment = async (appointmentId: string) =>
+  appointmentSchema.parse((await api.patch(`/appointments/${appointmentId}/cancel`)).data);
+
+export const updateAppointmentStatus = async (
+  appointmentId: string,
+  status: "completed" | "no_show",
+) =>
+  appointmentSchema.parse(
+    (await api.patch(`/appointments/${appointmentId}/status`, { status })).data,
+  );

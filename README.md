@@ -14,7 +14,7 @@ An intelligent patient healthcare access platform, designed first for Kenya.
 | 3 | Patient interface | Landing, sign-up, sign-in, password reset, dashboard and profile built and locally verified; live Supabase end-to-end check requires project credentials |
 | 4 | AI health assessment and safety engine | Complete for MVP (Anthropic & OpenAI-compatible adapters, versioned prompts, deterministic safety engine `afyalink-safety-v2`, monotonic escalation, persistence, history, summary, retry on 503, rate limiting, audit logging, UI & tests); live provider & Supabase credentials required for end-to-end verification |
 | 5 | Provider directory and recommendations | Complete for MVP (directory search/filters/pagination, specializations, availability reads, provider self-management, admin verification console, configurable weighted recommendation engine, UI & tests) |
-| 6 | Appointments | Not started |
+| 6 | Appointments | Complete for MVP (atomic booking RPC, concurrency & duplicate protection, fee snapshots, cancellation/rebooking, provider status updates, UI & tests) |
 | 7 | Testing and hardening | Not started |
 | 8 | Deployment | Not started |
 
@@ -94,7 +94,7 @@ Deployment arrives with phase 8.
 
 ## Known limitations
 
-- No appointment booking yet (Phase 6).
+- Payment processing is not implemented yet (consultation fees are recorded as booking snapshots only).
 - Live AI assessment calls and Supabase persistence require project/provider credentials; automated tests use real signatures and mocked HTTP/DB doubles.
 - In-memory rate limiter is single-process only; use a shared store before scaling workers.
 - Clinical safety rules (`afyalink-safety-v2`) are marked `unreviewed`.

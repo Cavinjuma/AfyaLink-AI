@@ -6,11 +6,14 @@ import {
   addMyAvailabilitySlot,
   createMyProviderProfile,
   errorMessage,
+  fetchAppointments,
   fetchMyProviderProfile,
   fetchSpecializations,
+  updateAppointmentStatus,
   updateMyProviderProfile,
   type ConsultationMethod,
 } from "../../services/api";
+import { SecondaryButton } from "../../components/common/ui";
 
 const METHODS: ConsultationMethod[] = ["video", "audio", "chat", "in_person"];
 
@@ -28,6 +31,16 @@ export default function ProviderDashboard() {
     },
   });
   const specs = useQuery({ queryKey: ["specializations"], queryFn: fetchSpecializations });
+  const appointments = useQuery({
+    queryKey: ["provider-appointments"],
+    queryFn: () => fetchAppointments({ limit: 20, offset: 0 }),
+    enabled: Boolean(profile.data),
+  });
+  const changeStatus = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: "completed" | "no_show" }) =>
+      updateAppointmentStatus(id, status),
+    onSuccess: () => queries.invalidateQueries({ queryKey: ["provider-appointments"] }),
+  });
 
   const [fullName, setFullName] = useState("");
   const [title, setTitle] = useState("");
@@ -228,6 +241,70 @@ export default function ProviderDashboard() {
                 </Button>
               </div>
             </form>
+          </Card>
+
+          <Card>
+            <h2 className="font-semibold text-navy">My appointments</h2>
+            {changeStatus.isError && (
+              <div className="mt-2">
+                <Notice tone="error">{errorMessage(changeStatus.error)}</Notice>
+              </div>
+            )}
+            {appointments.isPending && (
+              <div className="mt-2">
+                <Loading />
+              </div>
+            )}
+            {appointments.isError && (
+              <div className="mt-2">
+                <Notice tone="error">{errorMessage(appointments.error)}</Notice>
+              </div>
+            )}
+            {appointments.isSuccess && appointments.data.items.length === 0 && (
+              <p className="mt-2 text-sm text-slate-600">No appointments booked yet.</p>
+            )}
+            {appointments.isSuccess && appointments.data.items.length > 0 && (
+              <ul className="mt-3 space-y-2 text-sm">
+                {appointments.data.items.map((appt) => (
+                  <li
+                    key={appt.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
+                  >
+                    <div>
+                      <p className="font-medium text-navy capitalize">
+                        {appt.status.replace("_", " ")} · {appt.fee_currency}{" "}
+                        {appt.fee_amount.toLocaleString()}
+                      </p>
+                      {appt.slot_starts_at && (
+                        <p className="text-xs text-slate-600">
+                          {new Date(appt.slot_starts_at).toLocaleString()}
+                        </p>
+                      )}
+                    </div>
+                    {appt.status === "confirmed" && (
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          disabled={changeStatus.isPending}
+                          onClick={() => changeStatus.mutate({ id: appt.id, status: "completed" })}
+                          className="px-2.5 py-1 text-xs"
+                        >
+                          Mark completed
+                        </Button>
+                        <SecondaryButton
+                          type="button"
+                          disabled={changeStatus.isPending}
+                          onClick={() => changeStatus.mutate({ id: appt.id, status: "no_show" })}
+                          className="px-2.5 py-1 text-xs"
+                        >
+                          No show
+                        </SecondaryButton>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
           </Card>
         </>
       )}

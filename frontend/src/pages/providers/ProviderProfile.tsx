@@ -1,9 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, BadgeCheck, CalendarClock, MapPin } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-import { Card, Loading, Notice } from "../../components/common/ui";
+import { Button, Card, Loading, Notice } from "../../components/common/ui";
 import {
+  bookAppointment,
   errorMessage,
+  fetchMe,
   fetchProvider,
   fetchProviderAvailability,
 } from "../../services/api";
@@ -17,6 +19,8 @@ const METHOD_LABEL: Record<string, string> = {
 
 export default function ProviderProfile() {
   const { id } = useParams<{ id: string }>();
+  const queries = useQueryClient();
+  const me = useQuery({ queryKey: ["me"], queryFn: fetchMe });
 
   const providerQuery = useQuery({
     queryKey: ["provider", id],
@@ -28,6 +32,16 @@ export default function ProviderProfile() {
     queryKey: ["provider-availability", id],
     queryFn: () => fetchProviderAvailability(id!),
     enabled: Boolean(id),
+  });
+
+  const book = useMutation({
+    mutationFn: (slotId: string) => bookAppointment(slotId),
+    onSuccess: () => {
+      queries.invalidateQueries({ queryKey: ["provider-availability", id] });
+      queries.invalidateQueries({ queryKey: ["provider", id] });
+      queries.invalidateQueries({ queryKey: ["appointments"] });
+      queries.invalidateQueries({ queryKey: ["providers"] });
+    },
   });
 
   if (providerQuery.isPending) return <Loading />;
@@ -43,6 +57,7 @@ export default function ProviderProfile() {
   }
 
   const p = providerQuery.data;
+  const canBook = me.data?.role === "patient" && p.is_bookable;
 
   return (
     <>
@@ -120,8 +135,27 @@ export default function ProviderProfile() {
           <h2 className="inline-flex items-center gap-2 font-semibold text-navy">
             <CalendarClock size={18} aria-hidden /> Open appointment slots
           </h2>
-          <span className="text-xs text-slate-500">Booking arrives in Phase 6</span>
+          {!p.is_bookable && (
+            <span className="text-xs text-slate-500">This provider is not currently bookable</span>
+          )}
         </div>
+
+        {book.isError && (
+          <div className="mt-3">
+            <Notice tone="error">{errorMessage(book.error)}</Notice>
+          </div>
+        )}
+        {book.isSuccess && (
+          <div className="mt-3">
+            <Notice tone="success">
+              Appointment confirmed ({book.data.fee_currency}{" "}
+              {book.data.fee_amount.toLocaleString()} fee snapshot; no payment processed online).{" "}
+              <Link to="/appointments" className="font-medium underline">
+                View my appointments
+              </Link>
+            </Notice>
+          </div>
+        )}
 
         {availabilityQuery.isPending && (
           <div className="mt-3">
@@ -141,20 +175,32 @@ export default function ProviderProfile() {
             {availabilityQuery.data.map((slot) => (
               <li
                 key={slot.id}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800"
+                className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800"
               >
-                <p className="font-medium">{new Date(slot.starts_at).toLocaleDateString()}</p>
-                <p className="text-xs text-slate-600">
-                  {new Date(slot.starts_at).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}{" "}
-                  –{" "}
-                  {new Date(slot.ends_at).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </p>
+                <div>
+                  <p className="font-medium">{new Date(slot.starts_at).toLocaleDateString()}</p>
+                  <p className="text-xs text-slate-600">
+                    {new Date(slot.starts_at).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}{" "}
+                    –{" "}
+                    {new Date(slot.ends_at).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </p>
+                </div>
+                {canBook && (
+                  <Button
+                    type="button"
+                    disabled={book.isPending}
+                    onClick={() => book.mutate(slot.id)}
+                    className="px-3 py-1.5 text-xs"
+                  >
+                    {book.isPending ? "Booking…" : "Book slot"}
+                  </Button>
+                )}
               </li>
             ))}
           </ul>
